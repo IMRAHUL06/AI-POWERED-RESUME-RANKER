@@ -1,0 +1,23 @@
+We are hiring a Python Backend Developer with strong experience in machine learning
+and data analysis. The ideal candidate has 4+ years of experience building scalable
+backend systems using Python, Flask, and SQL.
+
+Required Skills:
+- Strong proficiency in Python, Flask, and REST API design
+- Experience with machine learning, NLP, and scikit-learn
+- Hands-on experience with SQL and data analysis
+- Familiarity with Docker, AWS, and Git
+- Good understanding of agile development practices
+
+Responsibilities:
+- Design, develop, and maintain backend services and APIs
+- Build and deploy machine learning models into production
+- Collaborate with cross-functional teams to analyze requirements
+- Optimize application performance and implement automated testing
+- Mentor junior developers and lead code reviews
+
+Qualifications:
+- Bachelor's degree in Computer Science or related field
+- 4+ years of professional software development experience
+- Excellent communication and problem solving skills
+- Experience with leadership and project management is a plus

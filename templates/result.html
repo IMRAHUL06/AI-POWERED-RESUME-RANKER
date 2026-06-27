@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ranking Results — AI Powered Resume Ranker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <header class="app-header">
+      <div class="app-badge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"></path>
+        </svg>
+        Ranking Complete
+      </div>
+      <h1 class="app-title">AI Powered Resume Ranker</h1>
+      <p class="app-subtitle">Here's how each candidate matched your job description</p>
+    </header>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for message in messages %}
+            <div class="flash">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="results-summary">
+      <h2>Candidate Rankings</h2>
+      <span class="count-pill">{{ total }} resume{{ 's' if total != 1 else '' }} evaluated</span>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#6A0DAD;"></span> 90–100% Excellent Match</span>
+      <span><span class="dot" style="background:#9D4EDD;"></span> 75–89% Good Match</span>
+      <span><span class="dot" style="background:#E0AAFF;"></span> 50–74% Average Match</span>
+      <span><span class="dot" style="background:#F1E9FB; border:1px solid #ddccee;"></span> Below 50% Low Match</span>
+    </div>
+
+    <div class="candidate-list">
+      {% for r in results %}
+        <div class="candidate-card">
+          <div class="rank-badge {% if r.rank == 1 %}rank-1{% elif r.rank == 2 %}rank-2{% elif r.rank == 3 %}rank-3{% endif %}">
+            #{{ r.rank }}
+          </div>
+          <div class="candidate-info">
+            <div class="filename">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+              </svg>
+              {{ r.filename }}
+            </div>
+
+            <div class="score-row">
+              <span class="score-text">{{ "%.2f"|format(r.score) }}%</span>
+              <div class="progress-track">
+                <div class="progress-fill" data-score="{{ r.score }}"></div>
+              </div>
+              <span class="match-label {{ r.label_class }}">{{ r.label }}</span>
+            </div>
+
+            {% if r.error %}
+              <div class="error-note">{{ r.error }}</div>
+            {% else %}
+              <div class="candidate-breakdown">
+                <span><strong>Cosine Similarity:</strong> {{ "%.1f"|format(r.cosine_similarity) }}%</span>
+                <span><strong>Skill Match:</strong> {{ "%.1f"|format(r.skill_match) }}%</span>
+                <span><strong>Experience Match:</strong> {{ "%.1f"|format(r.experience_match) }}%</span>
+                {% if r.required_years %}
+                  <span><strong>Experience:</strong> {{ r.candidate_years if r.candidate_years is not none else '0' }} / {{ r.required_years }} yrs required</span>
+                {% endif %}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="results-actions">
+      {% if report_id %}
+        <a href="{{ url_for('download_report', report_id=report_id) }}" class="btn-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Download HR Report
+        </a>
+      {% endif %}
+      <a href="{{ url_for('index') }}" class="btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        Rank More Candidates
+      </a>
+    </div>
+
+    <p class="app-footer">Final Score = (0.5 &times; Cosine Similarity) + (0.3 &times; Skill Match) + (0.2 &times; Experience Match)</p>
+  </div>
+
+  <script>
+    // Animate progress bars in on load
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll(".progress-fill").forEach(function (bar) {
+        const score = bar.getAttribute("data-score");
+        requestAnimationFrame(function () {
+          setTimeout(function () {
+            bar.style.width = score + "%";
+          }, 100);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
